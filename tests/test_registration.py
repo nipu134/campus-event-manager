@@ -13,6 +13,7 @@ def build(count=0, user=USER, event=EVENT):
     events.get.return_value = event
     regs.count_for_event.return_value = count
     regs.add.return_value = 7
+    regs.exists.return_value = False
     return RegistrationService(regs, users, events), regs
 
 

@@ -7,6 +7,10 @@ Strategy (behavioral): the amount comes from pricing.get_pricing_strategy.
 from app.pricing import get_pricing_strategy
 
 
+class DuplicateRegistrationError(ValueError):
+    """The user is already registered for this event."""
+
+
 class RegistrationRepository:
     def __init__(self, conn):
         self.conn = conn
@@ -18,6 +22,12 @@ class RegistrationRepository:
         )
         self.conn.commit()
         return cur.lastrowid
+
+    def exists(self, user_id, event_id):
+        return self.conn.execute(
+            "SELECT 1 FROM registrations WHERE user_id = ? AND event_id = ?",
+            (user_id, event_id),
+        ).fetchone() is not None
 
     def count_for_event(self, event_id):
         return self.conn.execute(
@@ -70,6 +80,8 @@ class RegistrationService:
         event = self.event_repo.get(event_id)
         if user is None or event is None:
             raise LookupError("user or event not found")
+        if self.reg_repo.exists(user_id, event_id):
+            raise DuplicateRegistrationError("user already registered for this event")
         if self.reg_repo.count_for_event(event_id) >= event["capacity"]:
             raise ValueError("event is full")
         amount = get_pricing_strategy(user["role"]).price(event["fee"])

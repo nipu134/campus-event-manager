@@ -1,11 +1,18 @@
 """HTTP layer: thin JSON endpoints delegating to the services."""
 from flask import Blueprint, current_app, jsonify, request
 
+from app.registration import DuplicateRegistrationError
+
 bp = Blueprint("api", __name__, url_prefix="/api")
 
 
 def svc():
     return current_app.extensions["services"]
+
+
+@bp.errorhandler(DuplicateRegistrationError)
+def conflict(err):
+    return jsonify(error=str(err)), 409
 
 
 @bp.errorhandler(ValueError)
