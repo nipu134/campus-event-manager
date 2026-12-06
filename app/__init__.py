@@ -36,4 +36,6 @@ def create_app(db_path="campus.db", mail_client=None):
     app.register_blueprint(bp)
     from app.docs import docs_bp
     app.register_blueprint(docs_bp)
+    from app.ui import ui_bp
+    app.register_blueprint(ui_bp)
     return app
