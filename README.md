@@ -34,3 +34,4 @@ Add a price rule: write a `PricingStrategy` subclass and map a role to it in `pr
 
 ## AI assistance
 An AI assistant (Claude) helped draft code, tests and documents. The author reviewed and can explain every part.
+Tested with pytest and GitHub Actions CI.
