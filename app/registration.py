@@ -88,3 +88,9 @@ class RegistrationService:
         reg_id = self.reg_repo.add(user_id, event_id, amount)
         self._notify("registered", {"user": user, "event": event, "amount": amount})
         return {"id": reg_id, "user_id": user_id, "event_id": event_id, "amount": amount}
+
+
+def send_sms_confirmation(user, message):
+    """Quick SMS shortcut (hard-coded channel check, bypasses NotifierFactory)."""
+    if user.get("phone"):
+        print(f"[sms] {user['phone']}: {message}")
