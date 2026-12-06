@@ -1,0 +1,115 @@
+openapi: 3.0.3
+info:
+  title: Campus Event Manager API
+  version: 1.0.0
+  description: Manage users, events, registrations, notifications and reports.
+paths:
+  /api/users:
+    post:
+      summary: Register a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/NewUser'}
+      responses:
+        '201': {description: Created, content: {application/json: {schema: {$ref: '#/components/schemas/Id'}}}}
+        '400': {description: Validation error}
+  /api/login:
+    post:
+      summary: Log in with email and password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Login'}
+      responses:
+        '200': {description: User profile}
+        '401': {description: Invalid credentials}
+  /api/events:
+    get:
+      summary: List events
+      responses:
+        '200': {description: List of events}
+    post:
+      summary: Create an event
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/NewEvent'}
+      responses:
+        '201': {description: Created, content: {application/json: {schema: {$ref: '#/components/schemas/Id'}}}}
+        '400': {description: Validation error}
+  /api/events/{event_id}:
+    get:
+      summary: Get one event
+      parameters: [{$ref: '#/components/parameters/EventId'}]
+      responses:
+        '200': {description: Event}
+        '404': {description: Not found}
+  /api/events/{event_id}/register:
+    post:
+      summary: Register a user for an event
+      parameters: [{$ref: '#/components/parameters/EventId'}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties: {user_id: {type: integer}}
+      responses:
+        '201': {description: Registered}
+        '400': {description: Event is full}
+        '404': {description: User or event not found}
+        '409': {description: Already registered}
+  /api/users/{user_id}/notifications:
+    get:
+      summary: List a user's in-app notifications
+      parameters:
+        - {name: user_id, in: path, required: true, schema: {type: integer}}
+      responses:
+        '200': {description: Notifications}
+  /api/reports/events/{event_id}:
+    get:
+      summary: Registration and revenue summary for one event
+      parameters: [{$ref: '#/components/parameters/EventId'}]
+      responses:
+        '200': {description: Summary}
+        '404': {description: Not found}
+  /api/reports/summary:
+    get:
+      summary: Totals across all events
+      responses:
+        '200': {description: Summary}
+components:
+  parameters:
+    EventId:
+      name: event_id
+      in: path
+      required: true
+      schema: {type: integer}
+  schemas:
+    Id:
+      type: object
+      properties: {id: {type: integer}}
+    Login:
+      type: object
+      properties: {email: {type: string}, password: {type: string}}
+    NewUser:
+      type: object
+      required: [name, email, password]
+      properties:
+        name: {type: string}
+        email: {type: string}
+        password: {type: string, minLength: 6}
+        role: {type: string, enum: [student, staff, guest]}
+    NewEvent:
+      type: object
+      required: [title, date, capacity]
+      properties:
+        title: {type: string}
+        date: {type: string, example: '2026-12-20'}
+        capacity: {type: integer}
+        fee: {type: number}
