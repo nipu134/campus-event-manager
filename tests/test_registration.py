@@ -71,3 +71,12 @@ def test_repository_counts_and_lists(conn):
     repo.add(1, 2, 5.0)
     assert repo.count_for_event(2) == 1
     assert repo.list_for_event(2)[0]["amount"] == 5.0
+
+
+def test_register_twice_raises_duplicate_error():
+    from app.registration import DuplicateRegistrationError
+    service, regs = build()
+    regs.exists.return_value = True
+    with pytest.raises(DuplicateRegistrationError):
+        service.register(1, 2)
+    regs.add.assert_not_called()

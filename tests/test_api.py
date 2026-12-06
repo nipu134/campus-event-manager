@@ -76,3 +76,10 @@ def test_reports_endpoints(client):
     assert summary["registered"] == 1 and summary["revenue"] == 50.0
     assert client.get("/api/reports/summary").get_json()["total_registrations"] == 1
     assert client.get("/api/reports/events/99").status_code == 404
+
+
+def test_duplicate_registration_returns_409(client):
+    uid, eid = make_user(client), make_event(client)
+    client.post(f"/api/events/{eid}/register", json={"user_id": uid})
+    r = client.post(f"/api/events/{eid}/register", json={"user_id": uid})
+    assert r.status_code == 409
