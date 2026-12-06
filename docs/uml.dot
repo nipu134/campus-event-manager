@@ -1,0 +1,36 @@
+digraph UML {
+  rankdir=BT; fontname="Helvetica"; nodesep=0.35; ranksep=0.7;
+  node [shape=record, fontname="Helvetica", fontsize=10, style=filled, fillcolor="#FFFFFF"];
+  edge [fontname="Helvetica", fontsize=9];
+
+  PricingStrategy [label="{«abstract»\nPricingStrategy|+ price(base_fee)}", fillcolor="#E8F0FE"];
+  FullPrice [label="{FullPrice|+ price()}", fillcolor="#E8F0FE"];
+  StudentDiscount [label="{StudentDiscount|+ price()  (50%)}", fillcolor="#E8F0FE"];
+  StaffDiscount [label="{StaffDiscount|+ price()  (80%)}", fillcolor="#E8F0FE"];
+  FullPrice -> PricingStrategy [arrowhead=empty]; StudentDiscount -> PricingStrategy [arrowhead=empty]; StaffDiscount -> PricingStrategy [arrowhead=empty];
+
+  Notifier [label="{«abstract»\nNotifier|+ send(user, message)}", fillcolor="#E6F4EA"];
+  InAppNotifier [label="{InAppNotifier|+ send()}", fillcolor="#E6F4EA"];
+  EmailAdapter [label="{EmailAdapter\n«Adapter»|- client\l+ send()}", fillcolor="#E6F4EA"];
+  ConsoleMailClient [label="{ConsoleMailClient\n«adaptee»|+ send_mail(to, subject, body)}", fillcolor="#F1F3F4"];
+  NotifierFactory [label="{NotifierFactory\n«Factory»|+ create(channel)}", fillcolor="#E6F4EA"];
+  InAppNotifier -> Notifier [arrowhead=empty]; EmailAdapter -> Notifier [arrowhead=empty];
+  EmailAdapter -> ConsoleMailClient [label="wraps", arrowhead=vee, style=dashed];
+  NotifierFactory -> InAppNotifier [label="creates", arrowhead=vee, style=dashed];
+  NotifierFactory -> EmailAdapter [label="creates", arrowhead=vee, style=dashed];
+
+  RegistrationService [label="{RegistrationService\n«Subject»|+ attach(observer)\l+ register(user_id, event_id)\l}", fillcolor="#FEF7E0"];
+  NotificationObserver [label="{NotificationObserver\n«Observer»|+ update(event, data)}", fillcolor="#FEF7E0"];
+  AuditLogObserver [label="{AuditLogObserver\n«Observer»|+ entries\l+ update(event, data)}", fillcolor="#FEF7E0"];
+  RegistrationService -> NotificationObserver [label="notifies", arrowhead=vee, style=dashed];
+  RegistrationService -> AuditLogObserver [label="notifies", arrowhead=vee, style=dashed];
+  NotificationObserver -> Notifier [label="uses", arrowhead=vee];
+  RegistrationService -> PricingStrategy [label="uses", arrowhead=vee];
+
+  UserService [label="{UserService|+ register()\l+ authenticate()}"];
+  EventService [label="{EventService|+ create()\l+ get()\l+ list()}"];
+  ReportService [label="{ReportService|+ event_summary()\l+ overall_summary()}"];
+  Repos [label="{Repositories\n(User / Event / Registration / Notification)|SQLite via sqlite3}", fillcolor="#F1F3F4"];
+  UserService -> Repos [arrowhead=vee]; EventService -> Repos [arrowhead=vee];
+  ReportService -> Repos [arrowhead=vee]; RegistrationService -> Repos [arrowhead=vee];
+}

@@ -1,0 +1,15 @@
+Name                   Stmts   Miss  Cover
+------------------------------------------
+app/__init__.py           27      0   100%
+app/db.py                  9      0   100%
+app/docs.py               13      0   100%
+app/events.py             36      0   100%
+app/notifications.py      37      0   100%
+app/pricing.py            16      0   100%
+app/registration.py       52      0   100%
+app/reports.py            13      0   100%
+app/routes.py             50      0   100%
+app/ui.py                  5      0   100%
+app/users.py              33      0   100%
+------------------------------------------
+TOTAL                    291      0   100%
