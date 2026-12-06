@@ -8,6 +8,8 @@ class ReportService:
 
     def event_summary(self, event_id):
         event = self.event_repo.get(event_id)
+        if event is None:
+            raise LookupError(f"event {event_id} not found")
         regs = self.reg_repo.list_for_event(event_id)
         return {
             "event_id": event_id,
