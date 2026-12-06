@@ -13,6 +13,7 @@ def build(count=0, user=USER, event=EVENT):
     events.get.return_value = event
     regs.count_for_event.return_value = count
     regs.add.return_value = 7
+    regs.exists.return_value = False
     return RegistrationService(regs, users, events), regs
 
 
@@ -71,3 +72,12 @@ def test_repository_counts_and_lists(conn):
     repo.add(1, 2, 5.0)
     assert repo.count_for_event(2) == 1
     assert repo.list_for_event(2)[0]["amount"] == 5.0
+
+
+def test_register_twice_raises_duplicate_error():
+    from app.registration import DuplicateRegistrationError
+    service, regs = build()
+    regs.exists.return_value = True
+    with pytest.raises(DuplicateRegistrationError):
+        service.register(1, 2)
+    regs.add.assert_not_called()
