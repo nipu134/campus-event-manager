@@ -23,3 +23,11 @@ def test_overall_summary_totals_all_events():
     assert overall["events"] == 1
     assert overall["total_registrations"] == 2
     assert overall["total_revenue"] == 150.0
+
+
+def test_event_summary_for_missing_event_raises_lookup_error():
+    import pytest
+    service = build()
+    service.event_repo.get.return_value = None
+    with pytest.raises(LookupError):
+        service.event_summary(99)
