@@ -18,7 +18,7 @@ UML: `docs/uml.png`.
     pip install -r requirements.txt
     python run.py
     # API documentation (Swagger UI): http://127.0.0.1:5000/docs
-    # Web page: http://127.0.0.1:5000/
+    # Web page: http://127.0.0.1:5000/  (demo logins: student@demo.com / staff@demo.com, password demo123)
 
 ## Test
     pytest --cov=app --cov-report=term-missing
