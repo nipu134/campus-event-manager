@@ -13,6 +13,7 @@
 | 9 | Bug: registering twice for the same event returns HTTP 500 | bug | fix/9-duplicate-registration |
 | 10 | Document the API with OpenAPI and Swagger UI (new tool) | documentation | feature/10-openapi-docs |
 | 11 | Home page that lists events plus Selenium smoke test | feature | feature/11-web-ui |
+| 14 | Web page: forms for sign-up, login, events, registration, notifications, report; demo data | feature | feature/14-web-ui-forms |
 | 12 | Send SMS confirmations (proposal) | feature | feature/12-sms-channel-shortcut (rejected) |
 
 Branch naming: `feature/<issue#>-name`, `fix/<issue#>-name`, `chore/<issue#>-name`, `docs/<issue#>-name`.
