@@ -1,20 +1,90 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><title>Campus Events</title>
-<style>body{font-family:sans-serif;max-width:640px;margin:2rem auto}li{margin:.4rem 0}</style></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Campus Events</title>
+<style>
+body{font-family:Arial,sans-serif;max-width:860px;margin:1.5rem auto;padding:0 1rem;color:#222}
+h1{color:#1f3864} section{border:1px solid #ccd;border-radius:8px;padding:.8rem 1rem;margin:1rem 0}
+h2{margin:.2rem 0 .6rem;font-size:1.1rem} input,select,button{padding:.4rem;margin:.2rem .2rem .2rem 0}
+button{background:#1f3864;color:#fff;border:0;border-radius:4px;cursor:pointer}
+li{margin:.4rem 0} #msg{padding:.5rem;border-radius:4px;background:#eef} .err{background:#fdd !important}
+nav a{margin-right:1rem}
+</style></head>
 <body>
 <h1>Campus Events</h1>
-<ul id="events"><li>Loading...</li></ul>
+<nav><a href="/docs">API docs</a></nav>
+<div id="msg">Welcome. Sign up or log in to register for events.</div>
+<p>Logged in as: <b id="who">nobody</b></p>
+
+<section><h2>1. Sign up</h2>
+<form id="signup-form">
+<input name="name" placeholder="Name" required>
+<input name="email" type="email" placeholder="Email" required>
+<input name="password" type="password" placeholder="Password (6+ chars)" required>
+<select name="role"><option>student</option><option>staff</option><option>guest</option></select>
+<button>Sign up</button></form></section>
+
+<section><h2>2. Log in</h2>
+<form id="login-form">
+<input name="email" type="email" placeholder="Email" required>
+<input name="password" type="password" placeholder="Password" required>
+<button>Log in</button></form>
+<small>Demo accounts: student@demo.com or staff@demo.com, password demo123</small></section>
+
+<section><h2>3. Create an event</h2>
+<form id="event-form">
+<input name="title" placeholder="Title" required>
+<input name="date" type="date" required>
+<input name="capacity" type="number" min="1" placeholder="Capacity" required>
+<input name="fee" type="number" min="0" step="0.01" placeholder="Fee" value="0">
+<button>Create</button></form></section>
+
+<section><h2>4. Events</h2><ul id="events"><li>Loading...</li></ul></section>
+<section><h2>5. My notifications</h2><ul id="notifications"><li>Log in to see notifications.</li></ul></section>
+<section><h2>6. Report</h2><pre id="report">Loading...</pre></section>
+
 <script>
-fetch("/api/events").then(r => r.json()).then(list => {
-  const ul = document.getElementById("events");
-  ul.innerHTML = list.length ? "" : "<li>No events yet.</li>";
-  list.forEach(e => {
-    const li = document.createElement("li");
-    li.textContent = `${e.title} - ${e.date} (capacity ${e.capacity}, fee ${e.fee})`;
-    ul.appendChild(li);
+let user = null;
+const $ = id => document.getElementById(id);
+function say(text, bad) { $("msg").textContent = text; $("msg").className = bad ? "err" : ""; }
+async function api(path, method, body) {
+  const r = await fetch(path, {method: method || "GET", headers: {"Content-Type": "application/json"},
+                               body: body ? JSON.stringify(body) : undefined});
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || ("Error " + r.status));
+  return data;
+}
+function form(id, handler) {
+  $(id).addEventListener("submit", async e => {
+    e.preventDefault();
+    const data = Object.fromEntries(new FormData(e.target));
+    try { await handler(data); e.target.reset(); } catch (err) { say(err.message, true); }
   });
-});
+}
+async function refresh() {
+  const events = await api("/api/events");
+  const ul = $("events"); ul.innerHTML = events.length ? "" : "<li>No events yet. Create one above.</li>";
+  events.forEach(e => {
+    const li = document.createElement("li");
+    li.textContent = `${e.title} - ${e.date} (capacity ${e.capacity}, fee ${e.fee}) `;
+    const b = document.createElement("button"); b.textContent = "Register";
+    b.onclick = async () => {
+      if (!user) return say("Please log in first.", true);
+      try { const r = await api(`/api/events/${e.id}/register`, "POST", {user_id: user.id});
+            say(`Registered for ${e.title}. You pay ${r.amount}.`); refresh(); } catch (err) { say(err.message, true); }
+    };
+    li.appendChild(b); ul.appendChild(li);
+  });
+  $("report").textContent = JSON.stringify(await api("/api/reports/summary"), null, 2);
+  if (user) {
+    const notes = await api(`/api/users/${user.id}/notifications`);
+    $("notifications").innerHTML = notes.length ? "" : "<li>No notifications yet.</li>";
+    notes.forEach(n => { const li = document.createElement("li"); li.textContent = n.message; $("notifications").appendChild(li); });
+  }
+}
+form("signup-form", async d => { await api("/api/users", "POST", d); say("Account created. Now log in."); });
+form("login-form", async d => { user = await api("/api/login", "POST", d); $("who").textContent = `${user.name} (${user.role})`; say("Logged in."); refresh(); });
+form("event-form", async d => { await api("/api/events", "POST", d); say("Event created."); refresh(); });
+refresh();
 </script>
-</body>
-</html>
+</body></html>
